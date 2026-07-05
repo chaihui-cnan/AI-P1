@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Prompt 智能寶庫</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                        },
+                        accent: {
+                            purple: '#a855f7',
+                            pink: '#ec4899'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* 隱藏捲動條但保有捲動功能 */
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* 自訂卡片內提示詞輸入框滾動條 */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 2px;
+        }
+        .dark .custom-scrollbar::-webkit-scrollbar-thumb {
+            background-color: #475569;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-300">
+
+    <!-- 頂部導覽列 -->
+    <header class="border-b border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur sticky top-0 z-30 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <span class="text-2xl animate-bounce">🚀</span>
+                <h1 class="text-xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400 bg-clip-text text-transparent">
+                    AI Prompt 智能寶庫
+                </h1>
+            </div>
+            
+            <div class="flex items-center space-x-3">
+                <!-- 深色模式切換 -->
+                <button id="themeToggle" class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors text-slate-600 dark:text-slate-300" title="切換深淺色模式">
+                    <i data-lucide="sun" class="hidden dark:block w-5 h-5"></i>
+                    <i data-lucide="moon" class="block dark:hidden w-5 h-5"></i>
+                </button>
+                
+                <!-- 自訂資料來源按鈕 -->
+                <button id="settingsBtn" class="flex items-center space-x-1.5 px-3.5 py-2 text-sm font-medium rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors">
+                    <i data-lucide="settings" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">自訂來源</span>
+                </button>
+
+                <!-- 新增提示詞按鈕 -->
+                <button id="addPromptBtn" class="flex items-center space-x-1.5 px-3.5 py-2 text-sm font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition-colors shadow-sm shadow-blue-500/20">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">新增提示詞</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-8">
+        
+        <!-- Google Sheet 原始資料連結區 -->
+        <div class="flex flex-col items-center justify-center mb-8 text-center">
+            <a href="https://docs.google.com/spreadsheets/d/16TUQ1Vow9HbWkDNm8uAR8amyKhGXX3RBPATo612ZvvU/edit?gid=2013526827#gid=2013526827" 
+               target="_blank" 
+               class="inline-flex items-center space-x-2 text-sm text-slate-500 hover:text-green-600 dark:text-slate-400 dark:hover:text-green-400 transition-colors group">
+                <i data-lucide="file-spreadsheet" class="w-5 h-5 text-green-600 dark:text-green-500 group-hover:scale-110 transition-transform"></i>
+                <span class="underline underline-offset-4">📁 開啟原始資料 Google Sheet</span>
+            </a>
+            
+            <!-- 目前資料來源狀態 -->
+            <div id="syncStatus" class="mt-2 text-xs text-slate-400 dark:text-slate-500 flex items-center space-x-1.5">
+                <span class="w-2 h-2 rounded-full bg-yellow-500 animate-pulse" id="statusDot"></span>
+                <span id="statusText">正在連線至 Google 試算表...</span>
+            </div>
+        </div>
+
+        <!-- 搜尋與篩選區域 -->
+        <div class="max-w-2xl mx-auto mb-10">
+            <!-- 搜尋框 -->
+            <div class="relative group mb-6">
+                <span class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                    <i data-lucide="search" class="w-5 h-5 text-slate-400 group-focus-within:text-blue-500 transition-colors"></i>
+                </span>
+                <input type="text" id="searchInput" placeholder="搜尋提示詞名稱、內容或分類..." 
+                       class="w-full pl-11 pr-11 py-3.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent shadow-md shadow-slate-100/50 dark:shadow-none text-base transition-all placeholder-slate-400 dark:placeholder-slate-500">
+                <button id="clearSearch" class="absolute inset-y-0 right-0 pr-4 flex items-center hidden text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- 分類膠囊 (Pills) -->
+            <div class="flex items-center space-x-2 overflow-x-auto pb-3 scrollbar-hide -mx-4 px-4 sm:mx-0 sm:px-0" id="categoryContainer">
+                <!-- 動態插入分類標籤 -->
+            </div>
+        </div>
+
+        <!-- 卡片區域標題 -->
+        <div class="flex items-center justify-between mb-6 pb-2 border-b border-slate-200 dark:border-slate-800">
+            <div class="flex items-center space-x-2">
+                <span class="text-2xl">🧠</span>
+                <h2 class="text-xl font-bold text-slate-800 dark:text-white">AI 協思</h2>
+            </div>
+            <div class="text-sm text-slate-500 dark:text-slate-400">
+                共找到 <span id="promptCount" class="font-bold text-blue-600 dark:text-blue-400">0</span> 個提示詞
+            </div>
+        </div>
+
+        <!-- Prompt 內容卡片網格 -->
+        <div id="promptGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            <!-- 骨架屏載入動畫 -->
+            <div class="skeleton-card bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200/60 dark:border-slate-700/60 shadow-sm animate-pulse space-y-4">
+                <div class="h-4 bg-slate-200 dark:bg-slate-700 rounded w-1/4"></div>
+                <div class="h-6 bg-slate-200 dark:bg-slate-700 rounded w-2/3"></div>
+                <div class="h-32 bg-slate-100 dark:bg-slate-700/50 rounded-lg"></div>
+                <div class="h-10 bg-slate-200 dark:bg-slate-700 rounded"></div>
+            </div>
+            <div class="skeleton-card bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200/60 dark:border-slate-700/60 shadow-sm animate-pulse space-y-4">
+                <div class="h-4 bg-slate-200 dark:bg-slate-700 rounded w-1/4"></div>
+                <div class="h-6 bg-slate-200 dark:bg-slate-700 rounded w-2/3"></div>
+                <div class="h-32 bg-slate-100 dark:bg-slate-700/50 rounded-lg"></div>
+                <div class="h-10 bg-slate-200 dark:bg-slate-700 rounded"></div>
+            </div>
+            <div class="skeleton-card bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200/60 dark:border-slate-700/60 shadow-sm animate-pulse space-y-4">
+                <div class="h-4 bg-slate-200 dark:bg-slate-700 rounded w-1/4"></div>
+                <div class="h-6 bg-slate-200 dark:bg-slate-700 rounded w-2/3"></div>
+                <div class="h-32 bg-slate-100 dark:bg-slate-700/50 rounded-lg"></div>
+                <div class="h-10 bg-slate-200 dark:bg-slate-700 rounded"></div>
+            </div>
+            <div class="skeleton-card bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200/60 dark:border-slate-700/60 shadow-sm animate-pulse space-y-4">
+                <div class="h-4 bg-slate-200 dark:bg-slate-700 rounded w-1/4"></div>
+                <div class="h-6 bg-slate-200 dark:bg-slate-700 rounded w-2/3"></div>
+                <div class="h-32 bg-slate-100 dark:bg-slate-700/50 rounded-lg"></div>
+                <div class="h-10 bg-slate-200 dark:bg-slate-700 rounded"></div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="mt-20 border-t border-slate-200 dark:border-slate-800 py-8 bg-white dark:bg-slate-950 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 text-center text-sm text-slate-400 dark:text-slate-500">
+            <p>© 2026 AI Prompt 智能寶庫 · 極速、智能與優雅兼具</p>
+        </div>
+    </footer>
+
+    <!-- 自訂 Google 試算表設定 Modal -->
+    <div id="settingsModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-lg w-full mx-4 shadow-xl border border-slate-100 dark:border-slate-700 overflow-hidden transform scale-95 transition-transform duration-300">
+            <div class="p-6 border-b border-slate-200 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-800/50">
+                <div class="flex items-center space-x-2">
+                    <i data-lucide="database" class="w-5 h-5 text-blue-500"></i>
+                    <h3 class="text-lg font-bold">自訂 Google 試算表來源</h3>
+                </div>
+                <button class="closeModal text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <p class="text-sm text-slate-500 dark:text-slate-400">
+                    您可以貼上任何<b>已公開分享</b>（「知道連結的人均可檢視」）的 Google 試算表連結。系統將自動讀取其中的內容更新庫。
+                </p>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">試算表網址：</label>
+                    <input type="text" id="sheetUrlInput" placeholder="https://docs.google.com/spreadsheets/d/..." 
+                           class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm">
+                </div>
+                <div class="bg-blue-50 dark:bg-blue-900/20 rounded-xl p-3 text-xs text-blue-700 dark:text-blue-300 flex items-start space-x-2">
+                    <i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5"></i>
+                    <div>
+                        <p class="font-semibold mb-1">欄位格式說明：</p>
+                        <p>為確保完美讀取，試算表的第一行標題請包含以下三個欄位名：<br><b>分類</b> (或 類別)、<b>名稱</b> (或 標題)、<b>提示詞</b> (或 內容)。</p>
+                    </div>
+                </div>
+            </div>
+            <div class="p-4 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-700 flex justify-end space-x-2.5">
+                <button class="closeModal px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/50 rounded-lg transition-colors">取消</button>
+                <button id="resetSheetBtn" class="px-4 py-2 text-sm font-medium text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/20 rounded-lg transition-colors">恢復預設</button>
+                <button id="saveSheetBtn" class="px-5 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors shadow-sm">確認更新</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 新增提示詞 Modal -->
+    <div id="addPromptModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-lg w-full mx-4 shadow-xl border border-slate-100 dark:border-slate-700 overflow-hidden transform scale-95 transition-transform duration-300">
+            <div class="p-6 border-b border-slate-200 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-800/50">
+                <div class="flex items-center space-x-2">
+                    <i data-lucide="plus-circle" class="w-5 h-5 text-blue-500"></i>
+                    <h3 class="text-lg font-bold">手動新增提示詞</h3>
+                </div>
+                <button class="closeModal text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">提示詞名稱：</label>
+                        <input type="text" id="newTitle" placeholder="例如：書籍精煉" 
+                               class="w-full px-4 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">分類標籤：</label>
+                        <input type="text" id="newCategory" placeholder="例如：內容創作" 
+                               class="w-full px-4 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">提示詞內容：</label>
+                    <textarea id="newContent" rows="6" placeholder="請在此輸入具體的 AI 提示詞指令..." 
+                              class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm custom-scrollbar"></textarea>
+                </div>
+            </div>
+            <div class="p-4 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-700 flex justify-end space-x-2.5">
+                <button class="closeModal px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/50 rounded-lg transition-colors">取消</button>
+                <button id="saveNewPromptBtn" class="px-5 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors shadow-sm">新增到清單</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast 訊息通知容器 -->
+    <div id="toastContainer" class="fixed bottom-6 right-6 z-50 flex flex-col space-y-3 pointer-events-none"></div>
+
+    <script>
+        // --- 預設 Mock 備份資料 (對應使用者截圖內容) ---
+        const DEFAULT_PROMPTS = [
+            {
+                category: "內容創作",
+                title: "意義單詞",
+                content: "將文章的重點部分，尋找一個代表性英文字母，並使這些字母的首字組合成一個具有意義的單詞（如「VISION」)"
+            },
+            {
+                category: "內容創作",
+                title: "品牌名稱",
+                content: "完成 ChatGPT 角色定義後，依據\"品牌定義\"與\"產品介紹\"發想5個產品名稱與標題（口號）。\n- 提示詞指令：描述品牌與產品，請列出 數字 個產品名稱與行銷標題建議。(*品牌定義*描述、*產品介紹*描述)\n- Prompt\n- 我推出一個運動鞋品牌，今年會銷售一款新型跑步鞋，主打輕量與極佳的避震功能，適合長跑與日常穿著。"
+            },
+            {
+                category: "筆記精煉",
+                title: "長篇文章",
+                content: "為這篇長篇文章，進行以下四個步驟，每一個步驟都要提供給文章與標示出來\n第1、請為這篇長文件生成一份簡短摘要。\n第2、請基於上一個摘要，不要遺漏任何專有名詞、數字或關鍵人物，重新生成一份摘要。\n第3、現在，請將摘要中每一句話都濃縮成更簡潔的表達，同時保留核心意義，最後再整合為流暢的段落。"
+            },
+            {
+                category: "筆記精煉",
+                title: "書籍精煉",
+                content: "請對 @[檔名]\n啟動【終極煉金管線】，一次執行四步驟整合：\n第一步：全域架構導航 (Stage 01)\n執行 stage-1-navigator，對精煉稿進行深度掃描，產出知識地圖與反直覺預警。\n存檔：01_Map_[主題簡稱].md。\n第二步：價值 DNA 診斷 (Stage 02)"
+            },
+            {
+                category: "筆記精煉",
+                title: "提取練習",
+                content: "我剛讀完了關於 [填入具體段落標題] 的內容。現在請幫我進行深度研磨：\n\n1-底層邏輯拷問：針對這段內容的「運作原理」向我提問，測試我是否理解了「為什麼有效」，而非只是記住步驟。\n\n2-環境馴化：如果這段概念有極端限制，它的適用邊界在哪裡？請提出兩個可能失效的情境。"
+            },
+            {
+                category: "內容創作",
+                title: "影片清理",
+                content: "你的角色是一位「逐字稿校對員」，不是編輯。\n任務：\n1-僅刪除口語填充詞、重複說法、明顯冗詞\n2-不得改寫句型、不得改變原意、不得加入新解釋\n規則：\n1-原句順序必須完全一致\n2-若刪除任何詞語，需確保前後語氣連貫流暢。"
+            },
+            {
+                category: "內容創作",
+                title: "影片清理",
+                content: "你的角色是一位「內容結構化整理員」，不是編輯、不是評論者。\n\n我會提供一段約 4000 字的影片文字內容，請你在完全保留原作者語意與立場的前提下，進行「保留語意的濃縮」，將內容壓縮至約 2000 字。全文用繁體中文呈現。"
+            },
+            {
+                category: "筆記精煉",
+                title: "書籍精煉",
+                content: "請針對指定的書籍目錄或架構，將繁複的理論模型簡化。列出核心名詞、彼此關聯與運作機制。以 Markdown 的條列方式呈現，並使用繁體中文，力求結構清晰。"
+            }
+        ];
+
+        // 預設 Google Sheet 連結
+        const DEFAULT_SHEET_URL = "https://docs.google.com/spreadsheets/d/16TUQ1Vow9HbWkDNm8uAR8amyKhGXX3RBPATo612ZvvU/edit?gid=2013526827#gid=2013526827";
+
+        // 全域狀態管理
+        let promptsData = [];
+        let activeCategory = "全部";
+        let searchQuery = "";
+        let currentSheetUrl = localStorage.getItem("sheetUrl") || DEFAULT_SHEET_URL;
+
+        // --- 初始化頁面與事件綁定 ---
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            initTheme();
+            loadSheetUrlInput();
+            fetchAndRenderData();
+            setupEvents();
+        });
+
+        // --- 主題設定 (深色/淺色) ---
+        function initTheme() {
+            if (localStorage.getItem('theme') === 'dark' || 
+                (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        }
+
+        function toggleTheme() {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        // --- 事件綁定 ---
+        function setupEvents() {
+            // 主題切換
+            document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+
+            // 搜尋與清除
+            const searchInput = document.getElementById('searchInput');
+            const clearSearch = document.getElementById('clearSearch');
+            
+            searchInput.addEventListener('input', (e) => {
+                searchQuery = e.target.value.trim().toLowerCase();
+                if (searchQuery.length > 0) {
+                    clearSearch.classList.remove('hidden');
+                } else {
+                    clearSearch.classList.add('hidden');
+                }
+                filterAndRenderGrid();
+            });
+
+            clearSearch.addEventListener('click', () => {
+                searchInput.value = "";
+                searchQuery = "";
+                clearSearch.classList.add('hidden');
+                filterAndRenderGrid();
+                searchInput.focus();
+            });
+
+            // 自訂來源 Modal 控制
+            const settingsBtn = document.getElementById('settingsBtn');
+            const settingsModal = document.getElementById('settingsModal');
+            const addPromptBtn = document.getElementById('addPromptBtn');
+            const addPromptModal = document.getElementById('addPromptModal');
+
+            settingsBtn.addEventListener('click', () => openModal(settingsModal));
+            addPromptBtn.addEventListener('click', () => openModal(addPromptModal));
+
+            document.querySelectorAll('.closeModal').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const modal = e.target.closest('.fixed');
+                    closeModal(modal);
+                });
+            });
+
+            // 點選 Modal 背景關閉
+            [settingsModal, addPromptModal].forEach(modal => {
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) closeModal(modal);
+                });
+            });
+
+            // 儲存新的 Google 試算表連結
+            document.getElementById('saveSheetBtn').addEventListener('click', () => {
+                const newUrl = document.getElementById('sheetUrlInput').value.trim();
+                if (newUrl) {
+                    currentSheetUrl = newUrl;
+                    localStorage.setItem('sheetUrl', newUrl);
+                    showToast('🔄 已儲存並載入新的資料來源', 'info');
+                    closeModal(settingsModal);
+                    fetchAndRenderData();
+                } else {
+                    showToast('⚠️ 請輸入有效的網址', 'warning');
+                }
+            });
+
+            // 重設 Google 試算表連結
+            document.getElementById('resetSheetBtn').addEventListener('click', () => {
+                currentSheetUrl = DEFAULT_SHEET_URL;
+                localStorage.removeItem('sheetUrl');
+                document.getElementById('sheetUrlInput').value = DEFAULT_SHEET_URL;
+                showToast('🔄 已重設為預設 Google 試算表來源', 'info');
+                closeModal(settingsModal);
+                fetchAndRenderData();
+            });
+
+            // 手動新增 Prompt 卡片
+            document.getElementById('saveNewPromptBtn').addEventListener('click', () => {
+                const title = document.getElementById('newTitle').value.trim();
+                const category = document.getElementById('newCategory').value.trim() || '自訂 Prompt';
+                const content = document.getElementById('newContent').value.trim();
+
+                if (!title || !content) {
+                    showToast('⚠️ 名稱與內容不可為空', 'warning');
+                    return;
+                }
+
+                const newPrompt = { category, title, content };
+                promptsData.unshift(newPrompt); // 插入到最前面
+                
+                showToast(`✓ 已成功新增 "${title}" 到清單`, 'success');
+                closeModal(addPromptModal);
+                
+                // 清空輸入框
+                document.getElementById('newTitle').value = '';
+                document.getElementById('newCategory').value = '';
+                document.getElementById('newContent').value = '';
+
+                // 重新渲染
+                updateCategoryPills();
+                filterAndRenderGrid();
+            });
+        }
+
+        // --- Modal 動效控制 ---
+        function openModal(modal) {
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                modal.querySelector('.transform').classList.remove('scale-95');
+                modal.querySelector('.transform').classList.add('scale-100');
+            }, 10);
+        }
+
+        function closeModal(modal) {
+            modal.classList.add('opacity-0');
+            modal.querySelector('.transform').classList.remove('scale-100');
+            modal.querySelector('.transform').classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        function loadSheetUrlInput() {
+            document.getElementById('sheetUrlInput').value = currentSheetUrl;
+        }
+
+        // --- 從 Google Sheet 獲取資料並解析 ---
+        async function fetchAndRenderData() {
+            showLoadingStatus();
+            
+            const sheetId = extractSheetId(currentSheetUrl);
+            const gid = extractGid(currentSheetUrl);
+            const exportUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/export?format=csv&gid=${gid}`;
+
+            let success = false;
+            
+            try {
+                // 嘗試請求 Google 試算表 CSV
+                const response = await fetch(exportUrl);
+                if (!response.ok) throw new Error("網路請求不成功");
+                const csvText = await response.text();
+                
+                // 解析 CSV 資料
+                const parsedRows = parseCSV(csvText);
+                if (parsedRows && parsedRows.length > 1) {
+                    promptsData = convertCsvRowsToObjects(parsedRows);
+                    if (promptsData.length > 0) {
+                        success = true;
+                        updateSyncStatus(true, "已成功同步 Google 試算表資料");
+                    }
+                }
+            } catch (error) {
+                console.warn("Google Sheet fetch failed, falling back to mock dataset.", error);
+            }
+
+            if (!success) {
+                // 無縫切換本機預設資料
+                promptsData = JSON.parse(JSON.stringify(DEFAULT_PROMPTS));
+                updateSyncStatus(false, "目前載入備用預設提示詞庫 (若需連線，請檢查 Sheet 權限)");
+            }
+
+            // 更新分類標籤
+            updateCategoryPills();
+            // 渲染提示詞網格
+            filterAndRenderGrid();
+        }
+
+        // 提取 Google 試算表 ID
+        function extractSheetId(url) {
+            const matches = url.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+            return matches ? matches[1] : "";
+        }
+
+        // 提取工作表 GID
+        function extractGid(url) {
+            const matches = url.match(/[?&]gid=([0-9]+)/) || url.match(/#gid=([0-9]+)/);
+            return matches ? matches[1] : "0";
+        }
+
+        // --- 超強韌 CSV 解析器 ---
+        function parseCSV(text) {
+            let lines = [];
+            let row = [""];
+            let inQuotes = false;
+            
+            for (let i = 0; i < text.length; i++) {
+                let c = text[i];
+                let next = text[i+1];
+                if (c === '"') {
+                    if (inQuotes && next === '"') {
+                        row[row.length - 1] += '"';
+                        i++;
+                    } else {
+                        inQuotes = !inQuotes;
+                    }
+                } else if (c === ',' && !inQuotes) {
+                    row.push('');
+                } else if ((c === '\r' || c === '\n') && !inQuotes) {
+                    if (c === '\r' && next === '\n') { i++; }
+                    lines.push(row);
+                    row = [''];
+                } else {
+                    row[row.length - 1] += c;
+                }
+            }
+            if (row.length > 1 || row[0] !== '') {
+                lines.push(row);
+            }
+            return lines;
+        }
+
+        // 將 CSV 轉換為 Prompt 物件數組，具備高彈性欄位比對
+        function convertCsvRowsToObjects(rows) {
+            const headers = rows[0].map(h => h.trim());
+            
+            // 智慧比對欄位索引
+            let colCategory = headers.findIndex(h => h.includes("分類") || h.includes("類別") || h.toLowerCase().includes("category") || h.toLowerCase().includes("tag"));
+            let colTitle = headers.findIndex(h => h.includes("名稱") || h.includes("標題") || h.toLowerCase().includes("title") || h.toLowerCase().includes("name"));
+            let colPrompt = headers.findIndex(h => h.includes("提示詞") || h.includes("內容") || h.toLowerCase().includes("prompt") || h.toLowerCase().includes("content"));
+
+            // 保底索引分配 (若找不到就依最基本的 Column 0, 1, 2)
+            if (colCategory === -1) colCategory = 0;
+            if (colTitle === -1) colTitle = 1 < headers.length ? 1 : 0;
+            if (colPrompt === -1) colPrompt = 2 < headers.length ? 2 : (headers.length - 1);
+
+            let list = [];
+            for (let i = 1; i < rows.length; i++) {
+                const row = rows[i];
+                if (row.length <= Math.max(colCategory, colTitle, colPrompt)) continue;
+                
+                const category = row[colCategory]?.trim();
+                const title = row[colTitle]?.trim();
+                const content = row[colPrompt]?.trim();
+
+                if (title && content) {
+                    list.push({
+                        category: category || "未分類",
+                        title: title,
+                        content: content
+                    });
+                }
+            }
+            return list;
+        }
+
+        // --- 狀態列更新 ---
+        function showLoadingStatus() {
+            const dot = document.getElementById('statusDot');
+            const text = document.getElementById('statusText');
+            dot.className = "w-2 h-2 rounded-full bg-amber-500 animate-pulse";
+            text.textContent = "正在與 Google 試算表進行即時雲端同步...";
+        }
+
+        function updateSyncStatus(isOnline, message) {
+            const dot = document.getElementById('statusDot');
+            const text = document.getElementById('statusText');
+            if (isOnline) {
+                dot.className = "w-2 h-2 rounded-full bg-emerald-500 animate-none";
+                text.innerHTML = `${message} <span class="bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400 px-1.5 py-0.5 rounded text-[10px] ml-1 font-semibold border border-emerald-200 dark:border-emerald-900">連線</span>`;
+            } else {
+                dot.className = "w-2 h-2 rounded-full bg-slate-400 animate-none";
+                text.innerHTML = `${message} <span class="bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400 px-1.5 py-0.5 rounded text-[10px] ml-1 font-semibold">離線</span>`;
+            }
+        }
+
+        // --- 分類膠囊渲染與計算 ---
+        function updateCategoryPills() {
+            const container = document.getElementById('categoryContainer');
+            
+            // 計算每個分類的數量
+            const counts = { "全部": promptsData.length };
+            promptsData.forEach(item => {
+                counts[item.category] = (counts[item.category] || 0) + 1;
+            });
+
+            // 取得所有唯一分類 (排序：常規分類排前)
+            const uniqueCategories = ["全部", ...Object.keys(counts).filter(c => c !== "全部")];
+            
+            container.innerHTML = uniqueCategories.map(cat => {
+                const count = counts[cat] || 0;
+                const isActive = activeCategory === cat;
+                const activeClasses = "bg-blue-600 text-white shadow-md shadow-blue-500/25 border-transparent";
+                const inactiveClasses = "bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700/50 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700";
+
+                return `
+                    <button onclick="setCategory('${cat}')" class="whitespace-nowrap flex items-center space-x-1.5 px-4 py-1.5 rounded-full border text-sm font-medium transition-all ${isActive ? activeClasses : inactiveClasses}">
+                        <span>${cat}</span>
+                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full ${isActive ? 'bg-blue-500/80 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400'}">${count}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        window.setCategory = function(category) {
+            activeCategory = category;
+            updateCategoryPills();
+            filterAndRenderGrid();
+        };
+
+        // --- 核心過濾與卡片渲染 ---
+        function filterAndRenderGrid() {
+            const grid = document.getElementById('promptGrid');
+            
+            // 過濾資料
+            const filtered = promptsData.filter(item => {
+                const matchesCategory = (activeCategory === "全部" || item.category === activeCategory);
+                const matchesSearch = !searchQuery || 
+                                     item.title.toLowerCase().includes(searchQuery) || 
+                                     item.category.toLowerCase().includes(searchQuery) || 
+                                     item.content.toLowerCase().includes(searchQuery);
+                return matchesCategory && matchesSearch;
+            });
+
+            document.getElementById('promptCount').textContent = filtered.length;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full py-16 flex flex-col items-center justify-center text-center">
+                        <div class="w-16 h-16 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mb-4 text-slate-400">
+                            <i data-lucide="folder-open" class="w-8 h-8"></i>
+                        </div>
+                        <h4 class="text-lg font-bold text-slate-700 dark:text-slate-300">查無任何提示詞</h4>
+                        <p class="text-sm text-slate-400 mt-1">請嘗試變更搜尋關鍵字或選擇其他分類標籤。</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            // 渲染卡片
+            grid.innerHTML = filtered.map((item, index) => {
+                const badgeTheme = getCategoryBadgeTheme(item.category);
+                
+                return `
+                    <div class="group relative flex flex-col bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700/60 shadow-sm hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 overflow-hidden">
+                        <!-- 卡片頂部紫色渲染細線 -->
+                        <div class="h-1 w-full bg-gradient-to-r from-purple-500 via-pink-500 to-indigo-500"></div>
+                        
+                        <div class="p-5 flex-1 flex flex-col">
+                            <!-- 分類 Badge -->
+                            <div class="mb-3 flex justify-between items-start">
+                                <span class="text-xs font-bold px-2.5 py-1 rounded-md border ${badgeTheme}">
+                                    ${item.category}
+                                </span>
+                                <!-- 內置快速複製圖示 -->
+                                <button onclick="copyPromptText(this, ${index})" class="text-slate-300 dark:text-slate-600 hover:text-blue-500 dark:hover:text-blue-400 transition-colors p-1" title="點擊快速複製">
+                                    <i data-lucide="copy" class="w-4.5 h-4.5"></i>
+                                </button>
+                            </div>
+
+                            <!-- 卡片標題 -->
+                            <h3 class="text-lg font-bold text-slate-800 dark:text-white mb-3">
+                                ${item.title}
+                            </h3>
+
+                            <!-- 提示詞文字顯示區 (含自訂捲動) -->
+                            <div class="flex-1 bg-slate-50 dark:bg-slate-900/60 rounded-xl p-3 border border-slate-100 dark:border-slate-800 text-sm text-slate-600 dark:text-slate-300 mb-4 h-36 overflow-y-auto custom-scrollbar whitespace-pre-wrap select-all relative">
+                                ${escapeHtml(item.content)}
+                            </div>
+
+                            <!-- 底部大複製按鈕 -->
+                            <button onclick="copyPromptText(this, ${index})" 
+                                    class="w-full flex items-center justify-center space-x-2 py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-xl transition-all active:scale-95 shadow-md shadow-blue-500/10 hover:shadow-blue-500/25">
+                                <i data-lucide="clipboard" class="w-4 h-4"></i>
+                                <span>複製 Prompt</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // --- 分類 Badge 顏色配色 ---
+        function getCategoryBadgeTheme(category) {
+            switch (category) {
+                case '內容創作':
+                    return 'bg-rose-50 text-rose-600 border-rose-100 dark:bg-rose-950/20 dark:text-rose-400 dark:border-rose-900/40';
+                case '筆記精煉':
+                    return 'bg-purple-50 text-purple-600 border-purple-100 dark:bg-purple-950/20 dark:text-purple-400 dark:border-purple-900/40';
+                case '程式應用':
+                case '程式生成':
+                    return 'bg-emerald-50 text-emerald-600 border-emerald-100 dark:bg-emerald-950/20 dark:text-emerald-400 dark:border-emerald-900/40';
+                case '簡報表達':
+                case '專案企劃':
+                    return 'bg-amber-50 text-amber-600 border-amber-100 dark:bg-amber-950/20 dark:text-amber-400 dark:border-amber-900/40';
+                case '圖片生成':
+                    return 'bg-indigo-50 text-indigo-600 border-indigo-100 dark:bg-indigo-950/20 dark:text-indigo-400 dark:border-indigo-900/40';
+                case '自訂 Prompt':
+                    return 'bg-teal-50 text-teal-600 border-teal-100 dark:bg-teal-950/20 dark:text-teal-400 dark:border-teal-900/40';
+                default:
+                    return 'bg-blue-50 text-blue-600 border-blue-100 dark:bg-blue-950/20 dark:text-blue-400 dark:border-blue-900/40';
+            }
+        }
+
+        // --- 複製到剪貼簿功能 (最強相容版) ---
+        window.copyPromptText = function(element, index) {
+            const prompt = promptsData[index];
+            if (!prompt) return;
+
+            const textToCopy = prompt.content;
+            
+            // 優先並極致相容在 IFrame 的安全複製方法
+            const textarea = document.createElement('textarea');
+            textarea.value = textToCopy;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            
+            let copied = false;
+            try {
+                copied = document.execCommand('copy');
+            } catch (err) {
+                console.error("複製失敗", err);
+            }
+            document.body.removeChild(textarea);
+
+            if (copied) {
+                showToast(`✓ 已成功複製 "${prompt.title}" 的 Prompt！`, 'success');
+                
+                // 動態效果反饋：更新按鈕外觀與圖示
+                const btn = element.closest('div').querySelector('button[onclick*="copyPromptText"]:last-child');
+                if (btn) {
+                    const originalHTML = btn.innerHTML;
+                    btn.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+                    btn.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+                    btn.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i> <span>已複製！</span>`;
+                    lucide.createIcons();
+
+                    setTimeout(() => {
+                        btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+                        btn.classList.add('bg-blue-600', 'hover:bg-blue-700');
+                        btn.innerHTML = originalHTML;
+                        lucide.createIcons();
+                    }, 2000);
+                }
+            } else {
+                showToast('❌ 複製失敗，請手動選取複製', 'error');
+            }
+        };
+
+        // --- 自訂 Toast 通知系統 ---
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            
+            let icon = 'info';
+            let bgClass = 'bg-slate-900 dark:bg-slate-800 text-white border-slate-700';
+            
+            if (type === 'success') {
+                icon = 'check-circle';
+                bgClass = 'bg-white dark:bg-slate-800 border-emerald-500 text-slate-800 dark:text-slate-100 shadow-emerald-500/10';
+            } else if (type === 'warning') {
+                icon = 'alert-triangle';
+                bgClass = 'bg-white dark:bg-slate-800 border-amber-500 text-slate-800 dark:text-slate-100 shadow-amber-500/10';
+            } else if (type === 'error') {
+                icon = 'x-circle';
+                bgClass = 'bg-white dark:bg-slate-800 border-rose-500 text-slate-800 dark:text-slate-100 shadow-rose-500/10';
+            }
+
+            toast.className = `flex items-center space-x-3 px-4 py-3.5 rounded-xl border shadow-lg max-w-sm pointer-events-auto transform translate-y-2 opacity-0 transition-all duration-300 ${bgClass}`;
+            toast.innerHTML = `
+                <i data-lucide="${icon}" class="w-5 h-5 shrink-0 ${type === 'success' ? 'text-emerald-500' : type === 'warning' ? 'text-amber-500' : type === 'error' ? 'text-rose-500' : 'text-blue-500'}"></i>
+                <span class="text-sm font-medium">${message}</span>
+            `;
+
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            // 滑入
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 10);
+
+            // 淡出關閉
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-[-10px]');
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
+            }, 3000);
+        }
+
+        // 輔助函式：防止 HTML 標籤注入破壞版面
+        function escapeHtml(text) {
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>
