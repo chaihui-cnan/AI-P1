@@ -4,6 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AI Prompt 智能寶庫</title>
+
+    <!-- 字體：襯線標題（Noto Serif TC）／內文（Noto Sans TC）／典藏編號（Cormorant Garamond） -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600;700;900&family=Noto+Sans+TC:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -12,17 +18,41 @@
             theme: {
                 extend: {
                     colors: {
-                        primary: {
-                            50: '#f0f9ff',
-                            100: '#e0f2fe',
-                            500: '#3b82f6',
-                            600: '#2563eb',
-                            700: '#1d4ed8',
+                        ink: {
+                            DEFAULT: '#0d1a15',
+                            800: '#132420',
+                            700: '#1a2f28',
+                            600: '#22392f',
                         },
-                        accent: {
-                            purple: '#a855f7',
-                            pink: '#ec4899'
-                        }
+                        vellum: {
+                            DEFAULT: '#f7f2e6',
+                            100: '#fbf7ee',
+                            200: '#efe6d2',
+                            300: '#e3d7bd',
+                        },
+                        brass: {
+                            DEFAULT: '#b8873f',
+                            300: '#d4b174',
+                            400: '#c89b5c',
+                            500: '#b8873f',
+                            600: '#996d2e',
+                        },
+                        jade: {
+                            DEFAULT: '#2f5d50',
+                            400: '#3c7364',
+                            500: '#2f5d50',
+                            600: '#234a40',
+                        },
+                        wine: {
+                            DEFAULT: '#7a3b34',
+                            400: '#8f4a41',
+                        },
+                        charcoal: '#211d17',
+                    },
+                    fontFamily: {
+                        serif: ['"Noto Serif TC"', 'serif'],
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                        numeral: ['"Cormorant Garamond"', 'serif'],
                     }
                 }
             }
@@ -31,58 +61,98 @@
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
+        html { font-family: 'Noto Sans TC', sans-serif; }
+
         /* 隱藏捲動條但保有捲動功能 */
-        .scrollbar-hide::-webkit-scrollbar {
-            display: none;
-        }
-        .scrollbar-hide {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
         /* 自訂卡片內提示詞輸入框滾動條 */
-        .custom-scrollbar::-webkit-scrollbar {
-            width: 5px;
+        .custom-scrollbar::-webkit-scrollbar { width: 5px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background-color: #c8a45c; border-radius: 3px; }
+        .dark .custom-scrollbar::-webkit-scrollbar-thumb { background-color: #4a6156; }
+
+        /* 卡片內文——極淡的橫線紙質感，呼應「筆記/檔案」主題 */
+        .ledger-paper {
+            background-image: repeating-linear-gradient(
+                to bottom,
+                transparent,
+                transparent 27px,
+                rgba(184, 135, 63, 0.10) 28px
+            );
+            background-position: 0 4px;
         }
-        .custom-scrollbar::-webkit-scrollbar-track {
-            background: transparent;
+        .dark .ledger-paper {
+            background-image: repeating-linear-gradient(
+                to bottom,
+                transparent,
+                transparent 27px,
+                rgba(212, 177, 116, 0.08) 28px
+            );
         }
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-            background-color: #cbd5e1;
-            border-radius: 3px;
+
+        /* 印章式雙框卡片——外層黃銅細框，內層墨色留白，呈現鑑定證書 / 保險庫抽屜感 */
+        .vault-frame {
+            padding: 1px;
+            border-radius: 18px;
+            background: linear-gradient(155deg, rgba(184,135,63,0.55), rgba(184,135,63,0.12) 40%, rgba(184,135,63,0.4));
         }
-        .dark .custom-scrollbar::-webkit-scrollbar-thumb {
-            background-color: #475569;
+        .dark .vault-frame {
+            background: linear-gradient(155deg, rgba(212,177,116,0.5), rgba(212,177,116,0.08) 40%, rgba(212,177,116,0.35));
         }
+        .vault-inner {
+            border-radius: 17px;
+        }
+
+        /* 品牌標誌徽章 */
+        .emblem {
+            background:
+                radial-gradient(circle at 30% 25%, rgba(255,255,255,0.35), transparent 45%),
+                linear-gradient(160deg, #c89b5c, #8f6a2f);
+            box-shadow: inset 0 0 0 1px rgba(255,255,255,0.25), 0 2px 6px rgba(0,0,0,0.25);
+        }
+
+        /* 分類膠囊：素雅邊框，選中時墨綠實心 */
+        .pill { font-feature-settings: "palt" 1; }
+
+        ::selection { background: rgba(184,135,63,0.35); }
     </style>
 </head>
-<!-- 背景底色為清爽精緻的藍灰色 #eef2f6 -->
-<body class="bg-[#eef2f6] dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-300">
+<body class="bg-vellum-100 dark:bg-ink text-charcoal dark:text-vellum-100 min-h-screen transition-colors duration-300">
 
-    <!-- 頂部導覽列 -->
-    <header class="border-b border-slate-200/50 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 backdrop-blur sticky top-0 z-30 transition-colors duration-300 shadow-sm">
-        <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
-            <div class="flex items-center space-x-3">
-                <span class="text-2xl animate-bounce">🚀</span>
-                <h1 class="text-xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400 bg-clip-text text-transparent">
-                    AI Prompt 智能寶庫
-                </h1>
+    <!-- 頂部導覽列：仿典藏證書標頭，牛皮紙底 + 黃銅雙線 -->
+    <header class="border-b border-brass-300/60 dark:border-brass-500/20 bg-vellum-100/95 dark:bg-ink-800/95 backdrop-blur sticky top-0 z-30 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 h-[72px] flex items-center justify-between">
+            <div class="flex items-center space-x-3.5">
+                <span class="emblem w-9 h-9 rounded-md flex items-center justify-center shrink-0">
+                    <i data-lucide="gem" class="w-4.5 h-4.5 text-vellum-100" style="width:18px;height:18px;"></i>
+                </span>
+                <div class="leading-tight">
+                    <h1 class="font-serif text-xl sm:text-2xl font-bold text-charcoal dark:text-vellum-100 tracking-wide">
+                        AI Prompt <span class="text-brass-600 dark:text-brass-300">智能寶庫</span>
+                    </h1>
+                    <p class="hidden sm:block text-[11px] tracking-[0.2em] text-charcoal/50 dark:text-vellum-300/50 font-numeral italic">
+                        A CURATED ARCHIVE OF PROMPTS
+                    </p>
+                </div>
             </div>
-            
-            <div class="flex items-center space-x-3">
+
+            <div class="flex items-center space-x-2.5">
                 <!-- 深色模式切換 -->
-                <button id="themeToggle" class="p-2 rounded-lg bg-slate-100/80 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors text-slate-600 dark:text-slate-300" title="切換深淺色模式">
-                    <i data-lucide="sun" class="hidden dark:block w-5 h-5"></i>
-                    <i data-lucide="moon" class="block dark:hidden w-5 h-5"></i>
+                <button id="themeToggle" class="p-2.5 rounded-md border border-brass-300/50 dark:border-brass-500/25 hover:bg-brass-500/10 dark:hover:bg-brass-500/10 transition-colors text-charcoal/70 dark:text-vellum-200" title="切換深淺色模式">
+                    <i data-lucide="sun" class="hidden dark:block w-4 h-4"></i>
+                    <i data-lucide="moon" class="block dark:hidden w-4 h-4"></i>
                 </button>
-                
+
                 <!-- 自訂資料來源按鈕 -->
-                <button id="settingsBtn" class="flex items-center space-x-1.5 px-3.5 py-2 text-sm font-medium rounded-lg bg-slate-100/80 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors">
+                <button id="settingsBtn" class="flex items-center space-x-1.5 px-3.5 py-2 text-sm font-medium rounded-md border border-brass-300/50 dark:border-brass-500/25 hover:bg-brass-500/10 dark:hover:bg-brass-500/10 transition-colors text-charcoal/80 dark:text-vellum-200">
                     <i data-lucide="settings" class="w-4 h-4"></i>
                     <span class="hidden sm:inline">自訂來源</span>
                 </button>
 
                 <!-- 新增提示詞按鈕 -->
-                <button id="addPromptBtn" class="flex items-center space-x-1.5 px-3.5 py-2 text-sm font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition-colors shadow-sm shadow-blue-500/20">
+                <button id="addPromptBtn" class="flex items-center space-x-1.5 px-4 py-2 text-sm font-medium rounded-md bg-jade-500 hover:bg-jade-600 text-vellum-100 transition-colors shadow-sm shadow-jade-500/20">
                     <i data-lucide="plus" class="w-4 h-4"></i>
                     <span class="hidden sm:inline">新增提示詞</span>
                 </button>
@@ -90,35 +160,35 @@
         </div>
     </header>
 
-    <main class="max-w-7xl mx-auto px-4 py-8">
-        
+    <main class="max-w-7xl mx-auto px-4 py-10">
+
         <!-- Google Sheet 原始資料連結區 -->
-        <div class="flex flex-col items-center justify-center mb-8 text-center">
-            <a href="https://docs.google.com/spreadsheets/d/16TUQ1Vow9HbWkDNm8uAR8amyKhGXX3RBPATo612ZvvU/edit?gid=2013526827#gid=2013526827" 
-               target="_blank" 
-               class="inline-flex items-center space-x-2 text-sm text-slate-500 hover:text-green-600 dark:text-slate-400 dark:hover:text-green-400 transition-colors group">
-                <i data-lucide="file-spreadsheet" class="w-5 h-5 text-green-600 dark:text-green-500 group-hover:scale-110 transition-transform"></i>
-                <span class="underline underline-offset-4 font-medium">📁 開啟原始資料 Google Sheet</span>
+        <div class="flex flex-col items-center justify-center mb-10 text-center">
+            <a href="https://docs.google.com/spreadsheets/d/16TUQ1Vow9HbWkDNm8uAR8amyKhGXX3RBPATo612ZvvU/edit?gid=2013526827#gid=2013526827"
+               target="_blank"
+               class="inline-flex items-center space-x-2 text-sm text-charcoal/60 hover:text-jade-500 dark:text-vellum-300/70 dark:hover:text-brass-300 transition-colors group">
+                <i data-lucide="file-spreadsheet" class="w-4 h-4 text-jade-500 dark:text-brass-300 group-hover:scale-110 transition-transform"></i>
+                <span class="underline underline-offset-4 decoration-brass-400/50 font-medium">開啟原始資料 Google Sheet</span>
             </a>
-            
+
             <!-- 目前資料來源狀態 -->
-            <div id="syncStatus" class="mt-2 text-xs text-slate-500 dark:text-slate-400 flex items-center space-x-1.5">
-                <span class="w-2 h-2 rounded-full bg-yellow-500 animate-pulse" id="statusDot"></span>
+            <div id="syncStatus" class="mt-2.5 text-xs text-charcoal/50 dark:text-vellum-300/50 flex items-center space-x-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-brass-400 animate-pulse" id="statusDot"></span>
                 <span id="statusText">正在連線至 Google 試算表...</span>
             </div>
         </div>
 
         <!-- 搜尋與篩選區域 -->
-        <div class="max-w-2xl mx-auto mb-10">
+        <div class="max-w-2xl mx-auto mb-12">
             <!-- 搜尋框 -->
             <div class="relative group mb-6">
                 <span class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                    <i data-lucide="search" class="w-5 h-5 text-slate-400 group-focus-within:text-blue-500 transition-colors"></i>
+                    <i data-lucide="search" class="w-4.5 h-4.5 text-brass-500/70 group-focus-within:text-jade-500 dark:group-focus-within:text-brass-300 transition-colors" style="width:18px;height:18px;"></i>
                 </span>
-                <input type="text" id="searchInput" placeholder="搜尋提示詞名稱、內容或分類..." 
-                       class="w-full pl-11 pr-11 py-3.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent shadow-md shadow-slate-200/50 dark:shadow-none text-base transition-all placeholder-slate-400 dark:placeholder-slate-500">
-                <button id="clearSearch" class="absolute inset-y-0 right-0 pr-4 flex items-center hidden text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors">
-                    <i data-lucide="x" class="w-5 h-5"></i>
+                <input type="text" id="searchInput" placeholder="搜尋提示詞名稱、內容或分類..."
+                       class="w-full pl-11 pr-11 py-3.5 bg-vellum-100 dark:bg-ink-700 border border-brass-300/60 dark:border-brass-500/25 rounded-full focus:outline-none focus:ring-2 focus:ring-jade-500/40 dark:focus:ring-brass-400/40 focus:border-transparent text-base transition-all placeholder-charcoal/35 dark:placeholder-vellum-300/35 font-serif">
+                <button id="clearSearch" class="absolute inset-y-0 right-0 pr-4 flex items-center hidden text-charcoal/40 hover:text-charcoal dark:text-vellum-300/50 dark:hover:text-vellum-100 transition-colors">
+                    <i data-lucide="x" class="w-4.5 h-4.5" style="width:18px;height:18px;"></i>
                 </button>
             </div>
 
@@ -129,70 +199,76 @@
         </div>
 
         <!-- 卡片區域標題 -->
-        <div class="flex items-center justify-between mb-8 pb-3 border-b border-slate-300/60 dark:border-slate-800">
-            <div class="flex items-center space-x-2">
-                <span class="text-2xl">🧠</span>
-                <h2 class="text-xl font-bold text-slate-850 dark:text-white">AI 協思</h2>
+        <div class="flex items-center justify-between mb-8 pb-3 border-b border-brass-300/40 dark:border-brass-500/15">
+            <div class="flex items-center space-x-2.5">
+                <i data-lucide="scroll-text" class="w-5 h-5 text-jade-500 dark:text-brass-300"></i>
+                <h2 class="font-serif text-xl font-bold text-charcoal dark:text-vellum-100 tracking-wide">典藏提示詞</h2>
             </div>
-            <div class="text-sm text-slate-500 dark:text-slate-400">
-                共找到 <span id="promptCount" class="font-bold text-blue-600 dark:text-blue-400">0</span> 個提示詞
+            <div class="text-sm text-charcoal/50 dark:text-vellum-300/50 font-numeral italic text-base">
+                共 <span id="promptCount" class="font-bold text-jade-500 dark:text-brass-300 not-italic font-sans">0</span> 件館藏
             </div>
         </div>
 
-        <!-- Prompt 內容卡片網格：調整為 1-3 欄（加寬），間距拉大至 gap-8 -->
+        <!-- Prompt 內容卡片網格 -->
         <div id="promptGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            <!-- 骨架屏載入動畫 (對應加寬加長後的尺寸) -->
-            <div class="skeleton-card bg-white dark:bg-slate-800 rounded-2xl p-6 sm:p-8 border border-slate-200/60 dark:border-slate-700/60 shadow-md animate-pulse space-y-5">
-                <div class="h-5 bg-slate-200 dark:bg-slate-700 rounded w-1/4"></div>
-                <div class="h-7 bg-slate-200 dark:bg-slate-700 rounded w-2/3"></div>
-                <div class="h-60 bg-slate-100 dark:bg-slate-700/50 rounded-xl"></div>
-                <div class="h-12 bg-slate-200 dark:bg-slate-700 rounded-xl"></div>
+            <!-- 骨架屏載入動畫 -->
+            <div class="vault-frame animate-pulse">
+                <div class="vault-inner bg-vellum-100 dark:bg-ink-700 p-6 sm:p-8 space-y-5">
+                    <div class="h-4 bg-brass-300/30 dark:bg-brass-500/15 rounded w-1/4"></div>
+                    <div class="h-7 bg-brass-300/30 dark:bg-brass-500/15 rounded w-2/3"></div>
+                    <div class="h-60 bg-brass-300/15 dark:bg-brass-500/10 rounded-xl"></div>
+                    <div class="h-12 bg-brass-300/30 dark:bg-brass-500/15 rounded-xl"></div>
+                </div>
             </div>
-            <div class="skeleton-card bg-white dark:bg-slate-800 rounded-2xl p-6 sm:p-8 border border-slate-200/60 dark:border-slate-700/60 shadow-md animate-pulse space-y-5">
-                <div class="h-5 bg-slate-200 dark:bg-slate-700 rounded w-1/4"></div>
-                <div class="h-7 bg-slate-200 dark:bg-slate-700 rounded w-2/3"></div>
-                <div class="h-60 bg-slate-100 dark:bg-slate-700/50 rounded-xl"></div>
-                <div class="h-12 bg-slate-200 dark:bg-slate-700 rounded-xl"></div>
+            <div class="vault-frame animate-pulse">
+                <div class="vault-inner bg-vellum-100 dark:bg-ink-700 p-6 sm:p-8 space-y-5">
+                    <div class="h-4 bg-brass-300/30 dark:bg-brass-500/15 rounded w-1/4"></div>
+                    <div class="h-7 bg-brass-300/30 dark:bg-brass-500/15 rounded w-2/3"></div>
+                    <div class="h-60 bg-brass-300/15 dark:bg-brass-500/10 rounded-xl"></div>
+                    <div class="h-12 bg-brass-300/30 dark:bg-brass-500/15 rounded-xl"></div>
+                </div>
             </div>
-            <div class="skeleton-card bg-white dark:bg-slate-800 rounded-2xl p-6 sm:p-8 border border-slate-200/60 dark:border-slate-700/60 shadow-md animate-pulse space-y-5">
-                <div class="h-5 bg-slate-200 dark:bg-slate-700 rounded w-1/4"></div>
-                <div class="h-7 bg-slate-200 dark:bg-slate-700 rounded w-2/3"></div>
-                <div class="h-60 bg-slate-100 dark:bg-slate-700/50 rounded-xl"></div>
-                <div class="h-12 bg-slate-200 dark:bg-slate-700 rounded-xl"></div>
+            <div class="vault-frame animate-pulse">
+                <div class="vault-inner bg-vellum-100 dark:bg-ink-700 p-6 sm:p-8 space-y-5">
+                    <div class="h-4 bg-brass-300/30 dark:bg-brass-500/15 rounded w-1/4"></div>
+                    <div class="h-7 bg-brass-300/30 dark:bg-brass-500/15 rounded w-2/3"></div>
+                    <div class="h-60 bg-brass-300/15 dark:bg-brass-500/10 rounded-xl"></div>
+                    <div class="h-12 bg-brass-300/30 dark:bg-brass-500/15 rounded-xl"></div>
+                </div>
             </div>
         </div>
 
     </main>
 
     <!-- 頁尾 -->
-    <footer class="mt-20 border-t border-slate-200 dark:border-slate-850 py-8 bg-white/40 dark:bg-slate-950 transition-colors duration-300">
-        <div class="max-w-7xl mx-auto px-4 text-center text-sm text-slate-400 dark:text-slate-500">
-            <p>© 2026 AI Prompt 智能寶庫 · 極速、智能與優雅兼具</p>
+    <footer class="mt-20 border-t border-brass-300/40 dark:border-brass-500/15 py-8 bg-vellum-100/60 dark:bg-ink-800/60 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs tracking-wide text-charcoal/40 dark:text-vellum-300/40 font-numeral italic">
+            © 2026 AI Prompt 智能寶庫 · 靜心典藏，精煉思考
         </div>
     </footer>
 
     <!-- 自訂 Google 試算表設定 Modal -->
-    <div id="settingsModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300">
-        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-lg w-full mx-4 shadow-xl border border-slate-100 dark:border-slate-700 overflow-hidden transform scale-95 transition-transform duration-300">
-            <div class="p-6 border-b border-slate-200 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-800/50">
+    <div id="settingsModal" class="fixed inset-0 bg-charcoal/50 dark:bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-vellum-100 dark:bg-ink-700 rounded-2xl max-w-lg w-full mx-4 shadow-xl border border-brass-300/50 dark:border-brass-500/25 overflow-hidden transform scale-95 transition-transform duration-300">
+            <div class="p-6 border-b border-brass-300/40 dark:border-brass-500/20 flex justify-between items-center bg-vellum-200/40 dark:bg-ink-800/50">
                 <div class="flex items-center space-x-2">
-                    <i data-lucide="database" class="w-5 h-5 text-blue-500"></i>
-                    <h3 class="text-lg font-bold">自訂 Google 試算表來源</h3>
+                    <i data-lucide="database" class="w-4.5 h-4.5 text-jade-500 dark:text-brass-300" style="width:18px;height:18px;"></i>
+                    <h3 class="font-serif text-lg font-bold">自訂 Google 試算表來源</h3>
                 </div>
-                <button class="closeModal text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors">
+                <button class="closeModal text-charcoal/40 hover:text-charcoal dark:text-vellum-300/50 dark:hover:text-vellum-100 transition-colors">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
             <div class="p-6 space-y-4">
-                <p class="text-sm text-slate-500 dark:text-slate-400">
+                <p class="text-sm text-charcoal/60 dark:text-vellum-300/60">
                     您可以貼上任何<b>已公開分享</b>（「知道連結的人均可檢視」）的 Google 試算表連結。系統將自動讀取其中的內容更新庫。
                 </p>
                 <div>
-                    <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">試算表網址：</label>
-                    <input type="text" id="sheetUrlInput" placeholder="https://docs.google.com/spreadsheets/d/..." 
-                           class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm">
+                    <label class="block text-sm font-medium text-charcoal/80 dark:text-vellum-200 mb-1.5">試算表網址：</label>
+                    <input type="text" id="sheetUrlInput" placeholder="https://docs.google.com/spreadsheets/d/..."
+                           class="w-full px-4 py-2.5 bg-vellum-100 dark:bg-ink-800 border border-brass-300/50 dark:border-brass-500/25 rounded-lg focus:ring-2 focus:ring-jade-500/40 dark:focus:ring-brass-400/40 focus:outline-none text-sm">
                 </div>
-                <div class="bg-blue-50 dark:bg-blue-900/20 rounded-xl p-3 text-xs text-blue-700 dark:text-blue-300 flex items-start space-x-2">
+                <div class="bg-jade-500/5 dark:bg-brass-500/10 rounded-xl p-3 text-xs text-jade-600 dark:text-brass-200 flex items-start space-x-2 border border-jade-500/10 dark:border-brass-500/15">
                     <i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5"></i>
                     <div>
                         <p class="font-semibold mb-1">欄位格式說明：</p>
@@ -200,48 +276,48 @@
                     </div>
                 </div>
             </div>
-            <div class="p-4 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-700 flex justify-end space-x-2.5">
-                <button class="closeModal px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/50 rounded-lg transition-colors">取消</button>
-                <button id="resetSheetBtn" class="px-4 py-2 text-sm font-medium text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/20 rounded-lg transition-colors">恢復預設</button>
-                <button id="saveSheetBtn" class="px-5 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors shadow-sm">確認更新</button>
+            <div class="p-4 bg-vellum-200/40 dark:bg-ink-800/50 border-t border-brass-300/40 dark:border-brass-500/20 flex justify-end space-x-2.5">
+                <button class="closeModal px-4 py-2 text-sm font-medium text-charcoal/70 dark:text-vellum-300 hover:bg-brass-500/10 rounded-lg transition-colors">取消</button>
+                <button id="resetSheetBtn" class="px-4 py-2 text-sm font-medium text-wine hover:bg-wine/10 dark:text-wine-400 rounded-lg transition-colors">恢復預設</button>
+                <button id="saveSheetBtn" class="px-5 py-2 text-sm font-medium text-vellum-100 bg-jade-500 hover:bg-jade-600 rounded-lg transition-colors shadow-sm">確認更新</button>
             </div>
         </div>
     </div>
 
     <!-- 新增提示詞 Modal -->
-    <div id="addPromptModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300">
-        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-lg w-full mx-4 shadow-xl border border-slate-100 dark:border-slate-700 overflow-hidden transform scale-95 transition-transform duration-300">
-            <div class="p-6 border-b border-slate-200 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-800/50">
+    <div id="addPromptModal" class="fixed inset-0 bg-charcoal/50 dark:bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-vellum-100 dark:bg-ink-700 rounded-2xl max-w-lg w-full mx-4 shadow-xl border border-brass-300/50 dark:border-brass-500/25 overflow-hidden transform scale-95 transition-transform duration-300">
+            <div class="p-6 border-b border-brass-300/40 dark:border-brass-500/20 flex justify-between items-center bg-vellum-200/40 dark:bg-ink-800/50">
                 <div class="flex items-center space-x-2">
-                    <i data-lucide="plus-circle" class="w-5 h-5 text-blue-500"></i>
-                    <h3 class="text-lg font-bold">手動新增提示詞</h3>
+                    <i data-lucide="plus-circle" class="w-4.5 h-4.5 text-jade-500 dark:text-brass-300" style="width:18px;height:18px;"></i>
+                    <h3 class="font-serif text-lg font-bold">手動新增提示詞</h3>
                 </div>
-                <button class="closeModal text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors">
+                <button class="closeModal text-charcoal/40 hover:text-charcoal dark:text-vellum-300/50 dark:hover:text-vellum-100 transition-colors">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
             <div class="p-6 space-y-4">
                 <div class="grid grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">提示詞名稱：</label>
-                        <input type="text" id="newTitle" placeholder="例如：書籍精煉" 
-                               class="w-full px-4 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm">
+                        <label class="block text-sm font-medium text-charcoal/80 dark:text-vellum-200 mb-1.5">提示詞名稱：</label>
+                        <input type="text" id="newTitle" placeholder="例如：書籍精煉"
+                               class="w-full px-4 py-2 bg-vellum-100 dark:bg-ink-800 border border-brass-300/50 dark:border-brass-500/25 rounded-lg focus:ring-2 focus:ring-jade-500/40 dark:focus:ring-brass-400/40 focus:outline-none text-sm">
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">分類標籤：</label>
-                        <input type="text" id="newCategory" placeholder="例如：內容創作" 
-                               class="w-full px-4 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm">
+                        <label class="block text-sm font-medium text-charcoal/80 dark:text-vellum-200 mb-1.5">分類標籤：</label>
+                        <input type="text" id="newCategory" placeholder="例如：內容創作"
+                               class="w-full px-4 py-2 bg-vellum-100 dark:bg-ink-800 border border-brass-300/50 dark:border-brass-500/25 rounded-lg focus:ring-2 focus:ring-jade-500/40 dark:focus:ring-brass-400/40 focus:outline-none text-sm">
                     </div>
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">提示詞內容：</label>
-                    <textarea id="newContent" rows="6" placeholder="請在此輸入具體的 AI 提示詞指令..." 
-                              class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm custom-scrollbar"></textarea>
+                    <label class="block text-sm font-medium text-charcoal/80 dark:text-vellum-200 mb-1.5">提示詞內容：</label>
+                    <textarea id="newContent" rows="6" placeholder="請在此輸入具體的 AI 提示詞指令..."
+                              class="w-full px-4 py-2.5 bg-vellum-100 dark:bg-ink-800 border border-brass-300/50 dark:border-brass-500/25 rounded-lg focus:ring-2 focus:ring-jade-500/40 dark:focus:ring-brass-400/40 focus:outline-none text-sm custom-scrollbar"></textarea>
                 </div>
             </div>
-            <div class="p-4 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-700 flex justify-end space-x-2.5">
-                <button class="closeModal px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/50 rounded-lg transition-colors">取消</button>
-                <button id="saveNewPromptBtn" class="px-5 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors shadow-sm">新增到清單</button>
+            <div class="p-4 bg-vellum-200/40 dark:bg-ink-800/50 border-t border-brass-300/40 dark:border-brass-500/20 flex justify-end space-x-2.5">
+                <button class="closeModal px-4 py-2 text-sm font-medium text-charcoal/70 dark:text-vellum-300 hover:bg-brass-500/10 rounded-lg transition-colors">取消</button>
+                <button id="saveNewPromptBtn" class="px-5 py-2 text-sm font-medium text-vellum-100 bg-jade-500 hover:bg-jade-600 rounded-lg transition-colors shadow-sm">新增到清單</button>
             </div>
         </div>
     </div>
@@ -314,7 +390,7 @@
 
         // --- 主題設定 (深色/淺色) ---
         function initTheme() {
-            if (localStorage.getItem('theme') === 'dark' || 
+            if (localStorage.getItem('theme') === 'dark' ||
                 (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
                 document.documentElement.classList.add('dark');
             } else {
@@ -340,7 +416,7 @@
             // 搜尋與清除
             const searchInput = document.getElementById('searchInput');
             const clearSearch = document.getElementById('clearSearch');
-            
+
             searchInput.addEventListener('input', (e) => {
                 searchQuery = e.target.value.trim().toLowerCase();
                 if (searchQuery.length > 0) {
@@ -388,11 +464,11 @@
                 if (newUrl) {
                     currentSheetUrl = newUrl;
                     localStorage.setItem('sheetUrl', newUrl);
-                    showToast('🔄 已儲存並載入新的資料來源', 'info');
+                    showToast('已儲存並載入新的資料來源', 'info');
                     closeModal(settingsModal);
                     fetchAndRenderData();
                 } else {
-                    showToast('⚠️ 請輸入有效的網址', 'warning');
+                    showToast('請輸入有效的網址', 'warning');
                 }
             });
 
@@ -401,7 +477,7 @@
                 currentSheetUrl = DEFAULT_SHEET_URL;
                 localStorage.removeItem('sheetUrl');
                 document.getElementById('sheetUrlInput').value = DEFAULT_SHEET_URL;
-                showToast('🔄 已重設為預設 Google 試算表來源', 'info');
+                showToast('已重設為預設 Google 試算表來源', 'info');
                 closeModal(settingsModal);
                 fetchAndRenderData();
             });
@@ -413,16 +489,16 @@
                 const content = document.getElementById('newContent').value.trim();
 
                 if (!title || !content) {
-                    showToast('⚠️ 名稱與內容不可為空', 'warning');
+                    showToast('名稱與內容不可為空', 'warning');
                     return;
                 }
 
                 const newPrompt = { category, title, content };
                 promptsData.unshift(newPrompt); // 插入到最前面
-                
-                showToast(`✓ 已成功新增 "${title}" 到清單`, 'success');
+
+                showToast(`已成功新增「${title}」到清單`, 'success');
                 closeModal(addPromptModal);
-                
+
                 // 清空輸入框
                 document.getElementById('newTitle').value = '';
                 document.getElementById('newCategory').value = '';
@@ -460,19 +536,19 @@
         // --- 從 Google Sheet 獲取資料並解析 ---
         async function fetchAndRenderData() {
             showLoadingStatus();
-            
+
             const sheetId = extractSheetId(currentSheetUrl);
             const gid = extractGid(currentSheetUrl);
             const exportUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/export?format=csv&gid=${gid}`;
 
             let success = false;
-            
+
             try {
                 // 嘗試請求 Google 試算表 CSV
                 const response = await fetch(exportUrl);
                 if (!response.ok) throw new Error("網路請求不成功");
                 const csvText = await response.text();
-                
+
                 // 解析 CSV 資料
                 const parsedRows = parseCSV(csvText);
                 if (parsedRows && parsedRows.length > 1) {
@@ -515,7 +591,7 @@
             let lines = [];
             let row = [""];
             let inQuotes = false;
-            
+
             for (let i = 0; i < text.length; i++) {
                 let c = text[i];
                 let next = text[i+1];
@@ -545,7 +621,7 @@
         // 將 CSV 轉換為 Prompt 物件數組，具備高彈性欄位比對
         function convertCsvRowsToObjects(rows) {
             const headers = rows[0].map(h => h.trim());
-            
+
             // 智慧比對欄位索引
             let colCategory = headers.findIndex(h => h.includes("分類") || h.includes("類別") || h.toLowerCase().includes("category") || h.toLowerCase().includes("tag"));
             let colTitle = headers.findIndex(h => h.includes("名稱") || h.includes("標題") || h.toLowerCase().includes("title") || h.toLowerCase().includes("name"));
@@ -560,7 +636,7 @@
             for (let i = 1; i < rows.length; i++) {
                 const row = rows[i];
                 if (row.length <= Math.max(colCategory, colTitle, colPrompt)) continue;
-                
+
                 const category = row[colCategory]?.trim();
                 const title = row[colTitle]?.trim();
                 const content = row[colPrompt]?.trim();
@@ -580,7 +656,7 @@
         function showLoadingStatus() {
             const dot = document.getElementById('statusDot');
             const text = document.getElementById('statusText');
-            dot.className = "w-2 h-2 rounded-full bg-amber-500 animate-pulse";
+            dot.className = "w-1.5 h-1.5 rounded-full bg-brass-400 animate-pulse";
             text.textContent = "正在與 Google 試算表進行即時雲端同步...";
         }
 
@@ -588,18 +664,18 @@
             const dot = document.getElementById('statusDot');
             const text = document.getElementById('statusText');
             if (isOnline) {
-                dot.className = "w-2 h-2 rounded-full bg-emerald-500 animate-none";
-                text.innerHTML = `${message} <span class="bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400 px-1.5 py-0.5 rounded text-[10px] ml-1 font-semibold border border-emerald-200 dark:border-emerald-900">連線</span>`;
+                dot.className = "w-1.5 h-1.5 rounded-full bg-jade-500 animate-none";
+                text.innerHTML = `${message} <span class="bg-jade-500/10 text-jade-600 dark:bg-jade-500/15 dark:text-jade-400 px-1.5 py-0.5 rounded text-[10px] ml-1 font-semibold border border-jade-500/20">連線</span>`;
             } else {
-                dot.className = "w-2 h-2 rounded-full bg-slate-400 animate-none";
-                text.innerHTML = `${message} <span class="bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400 px-1.5 py-0.5 rounded text-[10px] ml-1 font-semibold">離線</span>`;
+                dot.className = "w-1.5 h-1.5 rounded-full bg-charcoal/30 dark:bg-vellum-300/30 animate-none";
+                text.innerHTML = `${message} <span class="bg-charcoal/5 text-charcoal/50 dark:bg-vellum-300/10 dark:text-vellum-300/60 px-1.5 py-0.5 rounded text-[10px] ml-1 font-semibold">離線</span>`;
             }
         }
 
         // --- 分類膠囊渲染與計算 ---
         function updateCategoryPills() {
             const container = document.getElementById('categoryContainer');
-            
+
             // 計算每個分類的數量
             const counts = { "全部": promptsData.length };
             promptsData.forEach(item => {
@@ -608,17 +684,17 @@
 
             // 取得所有唯一分類 (排序：常規分類排前)
             const uniqueCategories = ["全部", ...Object.keys(counts).filter(c => c !== "全部")];
-            
+
             container.innerHTML = uniqueCategories.map(cat => {
                 const count = counts[cat] || 0;
                 const isActive = activeCategory === cat;
-                const activeClasses = "bg-blue-600 text-white shadow-md shadow-blue-500/25 border-transparent";
-                const inactiveClasses = "bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700/50 text-slate-700 dark:text-slate-300 border-slate-200/80 dark:border-slate-700 shadow-sm";
+                const activeClasses = "bg-jade-500 text-vellum-100 border-jade-500 shadow-sm shadow-jade-500/20";
+                const inactiveClasses = "bg-vellum-100 dark:bg-ink-700 hover:bg-brass-500/10 dark:hover:bg-brass-500/10 text-charcoal/70 dark:text-vellum-200 border-brass-300/50 dark:border-brass-500/25";
 
                 return `
-                    <button onclick="setCategory('${cat}')" class="whitespace-nowrap flex items-center space-x-1.5 px-4 py-1.5 rounded-full border text-sm font-medium transition-all ${isActive ? activeClasses : inactiveClasses}">
+                    <button onclick="setCategory('${cat}')" class="pill whitespace-nowrap flex items-center space-x-1.5 px-4 py-1.5 rounded-full border text-sm font-medium transition-all ${isActive ? activeClasses : inactiveClasses}">
                         <span>${cat}</span>
-                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full ${isActive ? 'bg-blue-500/80 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400'}">${count}</span>
+                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full ${isActive ? 'bg-vellum-100/25 text-vellum-100' : 'bg-brass-500/10 dark:bg-brass-500/15 text-charcoal/50 dark:text-vellum-300/60'}">${count}</span>
                     </button>
                 `;
             }).join('');
@@ -633,13 +709,13 @@
         // --- 核心過濾與卡片渲染 ---
         function filterAndRenderGrid() {
             const grid = document.getElementById('promptGrid');
-            
+
             // 過濾資料
             const filtered = promptsData.filter(item => {
                 const matchesCategory = (activeCategory === "全部" || item.category === activeCategory);
-                const matchesSearch = !searchQuery || 
-                                     item.title.toLowerCase().includes(searchQuery) || 
-                                     item.category.toLowerCase().includes(searchQuery) || 
+                const matchesSearch = !searchQuery ||
+                                     item.title.toLowerCase().includes(searchQuery) ||
+                                     item.category.toLowerCase().includes(searchQuery) ||
                                      item.content.toLowerCase().includes(searchQuery);
                 return matchesCategory && matchesSearch;
             });
@@ -649,54 +725,58 @@
             if (filtered.length === 0) {
                 grid.innerHTML = `
                     <div class="col-span-full py-16 flex flex-col items-center justify-center text-center">
-                        <div class="w-16 h-16 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mb-4 text-slate-400">
-                            <i data-lucide="folder-open" class="w-8 h-8"></i>
+                        <div class="w-16 h-16 bg-brass-500/10 rounded-full flex items-center justify-center mb-4 text-brass-500/70">
+                            <i data-lucide="folder-open" class="w-7 h-7"></i>
                         </div>
-                        <h4 class="text-lg font-bold text-slate-700 dark:text-slate-300">查無任何提示詞</h4>
-                        <p class="text-sm text-slate-400 mt-1">請嘗試變更搜尋關鍵字或選擇其他分類標籤。</p>
+                        <h4 class="font-serif text-lg font-bold text-charcoal/80 dark:text-vellum-200">查無任何提示詞</h4>
+                        <p class="text-sm text-charcoal/40 dark:text-vellum-300/40 mt-1">請嘗試變更搜尋關鍵字或選擇其他分類標籤。</p>
                     </div>
                 `;
                 lucide.createIcons();
                 return;
             }
 
-            // 渲染卡片：內距加大為 p-6 sm:p-8，提示詞區域高度加長為 h-60 (240px)，字體與間距微調
+            // 渲染卡片：雙框典藏卡樣式，附上典藏編號與分類徽記
             grid.innerHTML = filtered.map((item, index) => {
                 const badgeTheme = getCategoryBadgeTheme(item.category);
-                
+                const archiveNo = String(index + 1).padStart(3, '0');
+
                 return `
-                    <div class="group relative flex flex-col bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700/60 shadow-md hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1.5 overflow-hidden">
-                        <!-- 卡片頂部紫色/藍色渲染裝飾細線 -->
-                        <div class="h-2 w-full bg-gradient-to-r from-purple-500 via-indigo-500 to-blue-500"></div>
-                        
-                        <div class="p-6 sm:p-8 flex-1 flex flex-col">
-                            <!-- 分類 Badge -->
-                            <div class="mb-4 flex justify-between items-center">
-                                <span class="text-xs font-bold px-3 py-1.5 rounded-md border ${badgeTheme}">
-                                    ${item.category}
-                                </span>
-                                <!-- 內置快速複製圖示 -->
-                                <button onclick="copyPromptText(this, ${index})" class="text-slate-300 dark:text-slate-600 hover:text-blue-500 dark:hover:text-blue-400 transition-colors p-1" title="點擊快速複製">
-                                    <i data-lucide="copy" class="w-5 h-5"></i>
+                    <div class="vault-frame group transition-all duration-300 hover:-translate-y-1.5">
+                        <div class="vault-inner relative flex flex-col bg-vellum-100 dark:bg-ink-700 overflow-hidden h-full shadow-sm group-hover:shadow-xl transition-shadow duration-300">
+
+                            <div class="p-6 sm:p-7 flex-1 flex flex-col">
+                                <!-- 頂列：典藏編號 + 分類徽章 + 複製圖示 -->
+                                <div class="mb-4 flex justify-between items-start">
+                                    <div>
+                                        <span class="block font-numeral italic text-brass-500 dark:text-brass-300 text-sm tracking-wide">No. ${archiveNo}</span>
+                                        <span class="inline-block mt-1.5 text-xs font-semibold px-2.5 py-1 rounded-sm border tracking-wide ${badgeTheme}">
+                                            ${item.category}
+                                        </span>
+                                    </div>
+                                    <!-- 內置快速複製圖示 -->
+                                    <button onclick="copyPromptText(this, ${index})" class="text-charcoal/25 dark:text-vellum-300/25 hover:text-jade-500 dark:hover:text-brass-300 transition-colors p-1" title="點擊快速複製">
+                                        <i data-lucide="copy" class="w-4.5 h-4.5" style="width:18px;height:18px;"></i>
+                                    </button>
+                                </div>
+
+                                <!-- 卡片標題 -->
+                                <h3 class="font-serif text-xl font-bold text-charcoal dark:text-vellum-100 mb-4 leading-snug">
+                                    ${item.title}
+                                </h3>
+
+                                <!-- 提示詞文字顯示區：仿橫線筆記紙 -->
+                                <div class="ledger-paper flex-1 bg-vellum-200/30 dark:bg-ink-800/50 rounded-lg p-4 border border-brass-300/30 dark:border-brass-500/15 text-sm md:text-[15px] leading-relaxed text-charcoal/80 dark:text-vellum-200/85 mb-5 h-60 overflow-y-auto custom-scrollbar whitespace-pre-wrap select-all relative">
+                                    ${escapeHtml(item.content)}
+                                </div>
+
+                                <!-- 底部大複製按鈕 -->
+                                <button onclick="copyPromptText(this, ${index})"
+                                        class="w-full flex items-center justify-center space-x-2 py-3 px-4 bg-jade-500 hover:bg-jade-600 text-vellum-100 font-semibold rounded-lg transition-all active:scale-[0.98] shadow-sm text-[15px]">
+                                    <i data-lucide="clipboard" class="w-4.5 h-4.5" style="width:18px;height:18px;"></i>
+                                    <span>複製 Prompt</span>
                                 </button>
                             </div>
-
-                            <!-- 卡片標題 -->
-                            <h3 class="text-xl font-bold text-slate-800 dark:text-white mb-4 leading-snug">
-                                ${item.title}
-                            </h3>
-
-                            <!-- 提示詞文字顯示區 (內框高加長為 h-60 / 240px，段落行高 leading-relaxed 更易閱讀) -->
-                            <div class="flex-1 bg-[#f8fafc] dark:bg-slate-900/60 rounded-xl p-4 border border-slate-100 dark:border-slate-800 text-sm md:text-base leading-relaxed text-slate-600 dark:text-slate-300 mb-5 h-60 overflow-y-auto custom-scrollbar whitespace-pre-wrap select-all relative">
-                                ${escapeHtml(item.content)}
-                            </div>
-
-                            <!-- 底部大複製按鈕 (寬敞大按鈕) -->
-                            <button onclick="copyPromptText(this, ${index})" 
-                                    class="w-full flex items-center justify-center space-x-2 py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl transition-all active:scale-95 shadow-md shadow-blue-500/10 hover:shadow-blue-500/25 text-base">
-                                <i data-lucide="clipboard" class="w-5 h-5"></i>
-                                <span>複製 Prompt</span>
-                            </button>
                         </div>
                     </div>
                 `;
@@ -705,25 +785,25 @@
             lucide.createIcons();
         }
 
-        // --- 分類 Badge 顏色配色 ---
+        // --- 分類 Badge 顏色配色：以典藏保險庫色系呈現，取代常見的彩虹配色 ---
         function getCategoryBadgeTheme(category) {
             switch (category) {
                 case '內容創作':
-                    return 'bg-rose-50 text-rose-600 border-rose-100 dark:bg-rose-950/20 dark:text-rose-400 dark:border-rose-900/40';
+                    return 'bg-wine/5 text-wine dark:text-[#d99a91] border-wine/25 dark:border-[#d99a91]/25';
                 case '筆記精煉':
-                    return 'bg-purple-50 text-purple-600 border-purple-100 dark:bg-purple-950/20 dark:text-purple-400 dark:border-purple-900/40';
+                    return 'bg-jade-500/8 text-jade-600 dark:text-jade-400 border-jade-500/25';
                 case '程式應用':
                 case '程式生成':
-                    return 'bg-emerald-50 text-emerald-600 border-emerald-100 dark:bg-emerald-950/20 dark:text-emerald-400 dark:border-emerald-900/40';
+                    return 'bg-[#3f5566]/8 text-[#3f5566] dark:text-[#9fb8c9] border-[#3f5566]/25';
                 case '簡報表達':
                 case '專案企劃':
-                    return 'bg-amber-50 text-amber-600 border-amber-100 dark:bg-amber-950/20 dark:text-amber-400 dark:border-amber-900/40';
+                    return 'bg-brass-500/10 text-brass-600 dark:text-brass-300 border-brass-500/30';
                 case '圖片生成':
-                    return 'bg-indigo-50 text-indigo-600 border-indigo-100 dark:bg-indigo-950/20 dark:text-indigo-400 dark:border-indigo-900/40';
+                    return 'bg-[#6b4c6a]/8 text-[#6b4c6a] dark:text-[#c9a6c8] border-[#6b4c6a]/25';
                 case '自訂 Prompt':
-                    return 'bg-teal-50 text-teal-600 border-teal-100 dark:bg-teal-950/20 dark:text-teal-400 dark:border-teal-900/40';
+                    return 'bg-jade-400/8 text-jade-400 dark:text-jade-400 border-jade-400/25';
                 default:
-                    return 'bg-blue-50 text-blue-600 border-blue-100 dark:bg-blue-950/20 dark:text-blue-400 dark:border-blue-900/40';
+                    return 'bg-brass-500/10 text-brass-600 dark:text-brass-300 border-brass-500/30';
             }
         }
 
@@ -733,7 +813,7 @@
             if (!prompt) return;
 
             const textToCopy = prompt.content;
-            
+
             // 優先並極致相容在 IFrame 的安全複製方法
             const textarea = document.createElement('textarea');
             textarea.value = textToCopy;
@@ -741,7 +821,7 @@
             textarea.style.opacity = '0';
             document.body.appendChild(textarea);
             textarea.select();
-            
+
             let copied = false;
             try {
                 copied = document.execCommand('copy');
@@ -751,26 +831,26 @@
             document.body.removeChild(textarea);
 
             if (copied) {
-                showToast(`✓ 已成功複製 "${prompt.title}" 的 Prompt！`, 'success');
-                
+                showToast(`已成功複製「${prompt.title}」的 Prompt`, 'success');
+
                 // 動態效果反饋：更新按鈕外觀與圖示
                 const btn = element.closest('div').querySelector('button[onclick*="copyPromptText"]:last-child');
                 if (btn) {
                     const originalHTML = btn.innerHTML;
-                    btn.classList.remove('bg-blue-600', 'hover:bg-blue-700');
-                    btn.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
-                    btn.innerHTML = `<i data-lucide="check" class="w-5 h-5"></i> <span>已複製！</span>`;
+                    btn.classList.remove('bg-jade-500', 'hover:bg-jade-600');
+                    btn.classList.add('bg-brass-500', 'hover:bg-brass-600');
+                    btn.innerHTML = `<i data-lucide="check" class="w-4.5 h-4.5" style="width:18px;height:18px;"></i> <span>已複製！</span>`;
                     lucide.createIcons();
 
                     setTimeout(() => {
-                        btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
-                        btn.classList.add('bg-blue-600', 'hover:bg-blue-700');
+                        btn.classList.remove('bg-brass-500', 'hover:bg-brass-600');
+                        btn.classList.add('bg-jade-500', 'hover:bg-jade-600');
                         btn.innerHTML = originalHTML;
                         lucide.createIcons();
                     }, 2000);
                 }
             } else {
-                showToast('❌ 複製失敗，請手動選取複製', 'error');
+                showToast('複製失敗，請手動選取複製', 'error');
             }
         };
 
@@ -778,24 +858,24 @@
         function showToast(message, type = 'info') {
             const container = document.getElementById('toastContainer');
             const toast = document.createElement('div');
-            
+
             let icon = 'info';
-            let bgClass = 'bg-slate-900 dark:bg-slate-800 text-white border-slate-700';
-            
+            let bgClass = 'bg-ink-700 text-vellum-100 border-brass-500/30';
+
             if (type === 'success') {
                 icon = 'check-circle';
-                bgClass = 'bg-white dark:bg-slate-800 border-emerald-500 text-slate-800 dark:text-slate-100 shadow-emerald-500/10';
+                bgClass = 'bg-vellum-100 dark:bg-ink-700 border-jade-500 text-charcoal dark:text-vellum-100';
             } else if (type === 'warning') {
                 icon = 'alert-triangle';
-                bgClass = 'bg-white dark:bg-slate-800 border-amber-500 text-slate-800 dark:text-slate-100 shadow-amber-500/10';
+                bgClass = 'bg-vellum-100 dark:bg-ink-700 border-brass-500 text-charcoal dark:text-vellum-100';
             } else if (type === 'error') {
                 icon = 'x-circle';
-                bgClass = 'bg-white dark:bg-slate-800 border-rose-500 text-slate-800 dark:text-slate-100 shadow-rose-500/10';
+                bgClass = 'bg-vellum-100 dark:bg-ink-700 border-wine text-charcoal dark:text-vellum-100';
             }
 
-            toast.className = `flex items-center space-x-3 px-4 py-3.5 rounded-xl border shadow-lg max-w-sm pointer-events-auto transform translate-y-2 opacity-0 transition-all duration-300 ${bgClass}`;
+            toast.className = `flex items-center space-x-3 px-4 py-3.5 rounded-lg border shadow-lg max-w-sm pointer-events-auto transform translate-y-2 opacity-0 transition-all duration-300 ${bgClass}`;
             toast.innerHTML = `
-                <i data-lucide="${icon}" class="w-5 h-5 shrink-0 ${type === 'success' ? 'text-emerald-500' : type === 'warning' ? 'text-amber-500' : type === 'error' ? 'text-rose-500' : 'text-blue-500'}"></i>
+                <i data-lucide="${icon}" class="w-4.5 h-4.5 shrink-0 ${type === 'success' ? 'text-jade-500' : type === 'warning' ? 'text-brass-500' : type === 'error' ? 'text-wine' : 'text-brass-300'}" style="width:18px;height:18px;"></i>
                 <span class="text-sm font-medium">${message}</span>
             `;
 
