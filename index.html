@@ -41,24 +41,25 @@
         }
         /* 自訂卡片內提示詞輸入框滾動條 */
         .custom-scrollbar::-webkit-scrollbar {
-            width: 4px;
+            width: 5px;
         }
         .custom-scrollbar::-webkit-scrollbar-track {
             background: transparent;
         }
         .custom-scrollbar::-webkit-scrollbar-thumb {
             background-color: #cbd5e1;
-            border-radius: 2px;
+            border-radius: 3px;
         }
         .dark .custom-scrollbar::-webkit-scrollbar-thumb {
             background-color: #475569;
         }
     </style>
 </head>
-<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-300">
+<!-- 背景底色為清爽精緻的藍灰色 #eef2f6 -->
+<body class="bg-[#eef2f6] dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-300">
 
     <!-- 頂部導覽列 -->
-    <header class="border-b border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur sticky top-0 z-30 transition-colors duration-300">
+    <header class="border-b border-slate-200/50 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 backdrop-blur sticky top-0 z-30 transition-colors duration-300 shadow-sm">
         <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
             <div class="flex items-center space-x-3">
                 <span class="text-2xl animate-bounce">🚀</span>
@@ -69,13 +70,13 @@
             
             <div class="flex items-center space-x-3">
                 <!-- 深色模式切換 -->
-                <button id="themeToggle" class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors text-slate-600 dark:text-slate-300" title="切換深淺色模式">
+                <button id="themeToggle" class="p-2 rounded-lg bg-slate-100/80 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors text-slate-600 dark:text-slate-300" title="切換深淺色模式">
                     <i data-lucide="sun" class="hidden dark:block w-5 h-5"></i>
                     <i data-lucide="moon" class="block dark:hidden w-5 h-5"></i>
                 </button>
                 
                 <!-- 自訂資料來源按鈕 -->
-                <button id="settingsBtn" class="flex items-center space-x-1.5 px-3.5 py-2 text-sm font-medium rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors">
+                <button id="settingsBtn" class="flex items-center space-x-1.5 px-3.5 py-2 text-sm font-medium rounded-lg bg-slate-100/80 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors">
                     <i data-lucide="settings" class="w-4 h-4"></i>
                     <span class="hidden sm:inline">自訂來源</span>
                 </button>
@@ -97,11 +98,11 @@
                target="_blank" 
                class="inline-flex items-center space-x-2 text-sm text-slate-500 hover:text-green-600 dark:text-slate-400 dark:hover:text-green-400 transition-colors group">
                 <i data-lucide="file-spreadsheet" class="w-5 h-5 text-green-600 dark:text-green-500 group-hover:scale-110 transition-transform"></i>
-                <span class="underline underline-offset-4">📁 開啟原始資料 Google Sheet</span>
+                <span class="underline underline-offset-4 font-medium">📁 開啟原始資料 Google Sheet</span>
             </a>
             
             <!-- 目前資料來源狀態 -->
-            <div id="syncStatus" class="mt-2 text-xs text-slate-400 dark:text-slate-500 flex items-center space-x-1.5">
+            <div id="syncStatus" class="mt-2 text-xs text-slate-500 dark:text-slate-400 flex items-center space-x-1.5">
                 <span class="w-2 h-2 rounded-full bg-yellow-500 animate-pulse" id="statusDot"></span>
                 <span id="statusText">正在連線至 Google 試算表...</span>
             </div>
@@ -115,7 +116,7 @@
                     <i data-lucide="search" class="w-5 h-5 text-slate-400 group-focus-within:text-blue-500 transition-colors"></i>
                 </span>
                 <input type="text" id="searchInput" placeholder="搜尋提示詞名稱、內容或分類..." 
-                       class="w-full pl-11 pr-11 py-3.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent shadow-md shadow-slate-100/50 dark:shadow-none text-base transition-all placeholder-slate-400 dark:placeholder-slate-500">
+                       class="w-full pl-11 pr-11 py-3.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent shadow-md shadow-slate-200/50 dark:shadow-none text-base transition-all placeholder-slate-400 dark:placeholder-slate-500">
                 <button id="clearSearch" class="absolute inset-y-0 right-0 pr-4 flex items-center hidden text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
@@ -128,49 +129,43 @@
         </div>
 
         <!-- 卡片區域標題 -->
-        <div class="flex items-center justify-between mb-6 pb-2 border-b border-slate-200 dark:border-slate-800">
+        <div class="flex items-center justify-between mb-8 pb-3 border-b border-slate-300/60 dark:border-slate-800">
             <div class="flex items-center space-x-2">
                 <span class="text-2xl">🧠</span>
-                <h2 class="text-xl font-bold text-slate-800 dark:text-white">AI 協思</h2>
+                <h2 class="text-xl font-bold text-slate-850 dark:text-white">AI 協思</h2>
             </div>
             <div class="text-sm text-slate-500 dark:text-slate-400">
                 共找到 <span id="promptCount" class="font-bold text-blue-600 dark:text-blue-400">0</span> 個提示詞
             </div>
         </div>
 
-        <!-- Prompt 內容卡片網格 -->
-        <div id="promptGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            <!-- 骨架屏載入動畫 -->
-            <div class="skeleton-card bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200/60 dark:border-slate-700/60 shadow-sm animate-pulse space-y-4">
-                <div class="h-4 bg-slate-200 dark:bg-slate-700 rounded w-1/4"></div>
-                <div class="h-6 bg-slate-200 dark:bg-slate-700 rounded w-2/3"></div>
-                <div class="h-32 bg-slate-100 dark:bg-slate-700/50 rounded-lg"></div>
-                <div class="h-10 bg-slate-200 dark:bg-slate-700 rounded"></div>
+        <!-- Prompt 內容卡片網格：調整為 1-3 欄（加寬），間距拉大至 gap-8 -->
+        <div id="promptGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <!-- 骨架屏載入動畫 (對應加寬加長後的尺寸) -->
+            <div class="skeleton-card bg-white dark:bg-slate-800 rounded-2xl p-6 sm:p-8 border border-slate-200/60 dark:border-slate-700/60 shadow-md animate-pulse space-y-5">
+                <div class="h-5 bg-slate-200 dark:bg-slate-700 rounded w-1/4"></div>
+                <div class="h-7 bg-slate-200 dark:bg-slate-700 rounded w-2/3"></div>
+                <div class="h-60 bg-slate-100 dark:bg-slate-700/50 rounded-xl"></div>
+                <div class="h-12 bg-slate-200 dark:bg-slate-700 rounded-xl"></div>
             </div>
-            <div class="skeleton-card bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200/60 dark:border-slate-700/60 shadow-sm animate-pulse space-y-4">
-                <div class="h-4 bg-slate-200 dark:bg-slate-700 rounded w-1/4"></div>
-                <div class="h-6 bg-slate-200 dark:bg-slate-700 rounded w-2/3"></div>
-                <div class="h-32 bg-slate-100 dark:bg-slate-700/50 rounded-lg"></div>
-                <div class="h-10 bg-slate-200 dark:bg-slate-700 rounded"></div>
+            <div class="skeleton-card bg-white dark:bg-slate-800 rounded-2xl p-6 sm:p-8 border border-slate-200/60 dark:border-slate-700/60 shadow-md animate-pulse space-y-5">
+                <div class="h-5 bg-slate-200 dark:bg-slate-700 rounded w-1/4"></div>
+                <div class="h-7 bg-slate-200 dark:bg-slate-700 rounded w-2/3"></div>
+                <div class="h-60 bg-slate-100 dark:bg-slate-700/50 rounded-xl"></div>
+                <div class="h-12 bg-slate-200 dark:bg-slate-700 rounded-xl"></div>
             </div>
-            <div class="skeleton-card bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200/60 dark:border-slate-700/60 shadow-sm animate-pulse space-y-4">
-                <div class="h-4 bg-slate-200 dark:bg-slate-700 rounded w-1/4"></div>
-                <div class="h-6 bg-slate-200 dark:bg-slate-700 rounded w-2/3"></div>
-                <div class="h-32 bg-slate-100 dark:bg-slate-700/50 rounded-lg"></div>
-                <div class="h-10 bg-slate-200 dark:bg-slate-700 rounded"></div>
-            </div>
-            <div class="skeleton-card bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200/60 dark:border-slate-700/60 shadow-sm animate-pulse space-y-4">
-                <div class="h-4 bg-slate-200 dark:bg-slate-700 rounded w-1/4"></div>
-                <div class="h-6 bg-slate-200 dark:bg-slate-700 rounded w-2/3"></div>
-                <div class="h-32 bg-slate-100 dark:bg-slate-700/50 rounded-lg"></div>
-                <div class="h-10 bg-slate-200 dark:bg-slate-700 rounded"></div>
+            <div class="skeleton-card bg-white dark:bg-slate-800 rounded-2xl p-6 sm:p-8 border border-slate-200/60 dark:border-slate-700/60 shadow-md animate-pulse space-y-5">
+                <div class="h-5 bg-slate-200 dark:bg-slate-700 rounded w-1/4"></div>
+                <div class="h-7 bg-slate-200 dark:bg-slate-700 rounded w-2/3"></div>
+                <div class="h-60 bg-slate-100 dark:bg-slate-700/50 rounded-xl"></div>
+                <div class="h-12 bg-slate-200 dark:bg-slate-700 rounded-xl"></div>
             </div>
         </div>
 
     </main>
 
     <!-- 頁尾 -->
-    <footer class="mt-20 border-t border-slate-200 dark:border-slate-800 py-8 bg-white dark:bg-slate-950 transition-colors duration-300">
+    <footer class="mt-20 border-t border-slate-200 dark:border-slate-850 py-8 bg-white/40 dark:bg-slate-950 transition-colors duration-300">
         <div class="max-w-7xl mx-auto px-4 text-center text-sm text-slate-400 dark:text-slate-500">
             <p>© 2026 AI Prompt 智能寶庫 · 極速、智能與優雅兼具</p>
         </div>
@@ -269,7 +264,7 @@
             },
             {
                 category: "筆記精煉",
-                title: "長篇文章",
+                title: "長編文章",
                 content: "為這篇長篇文章，進行以下四個步驟，每一個步驟都要提供給文章與標示出來\n第1、請為這篇長文件生成一份簡短摘要。\n第2、請基於上一個摘要，不要遺漏任何專有名詞、數字或關鍵人物，重新生成一份摘要。\n第3、現在，請將摘要中每一句話都濃縮成更簡潔的表達，同時保留核心意義，最後再整合為流暢的段落。"
             },
             {
@@ -618,7 +613,7 @@
                 const count = counts[cat] || 0;
                 const isActive = activeCategory === cat;
                 const activeClasses = "bg-blue-600 text-white shadow-md shadow-blue-500/25 border-transparent";
-                const inactiveClasses = "bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700/50 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700";
+                const inactiveClasses = "bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700/50 text-slate-700 dark:text-slate-300 border-slate-200/80 dark:border-slate-700 shadow-sm";
 
                 return `
                     <button onclick="setCategory('${cat}')" class="whitespace-nowrap flex items-center space-x-1.5 px-4 py-1.5 rounded-full border text-sm font-medium transition-all ${isActive ? activeClasses : inactiveClasses}">
@@ -665,41 +660,41 @@
                 return;
             }
 
-            // 渲染卡片
+            // 渲染卡片：內距加大為 p-6 sm:p-8，提示詞區域高度加長為 h-60 (240px)，字體與間距微調
             grid.innerHTML = filtered.map((item, index) => {
                 const badgeTheme = getCategoryBadgeTheme(item.category);
                 
                 return `
-                    <div class="group relative flex flex-col bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700/60 shadow-sm hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 overflow-hidden">
-                        <!-- 卡片頂部紫色渲染細線 -->
-                        <div class="h-1 w-full bg-gradient-to-r from-purple-500 via-pink-500 to-indigo-500"></div>
+                    <div class="group relative flex flex-col bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700/60 shadow-md hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1.5 overflow-hidden">
+                        <!-- 卡片頂部紫色/藍色渲染裝飾細線 -->
+                        <div class="h-2 w-full bg-gradient-to-r from-purple-500 via-indigo-500 to-blue-500"></div>
                         
-                        <div class="p-5 flex-1 flex flex-col">
+                        <div class="p-6 sm:p-8 flex-1 flex flex-col">
                             <!-- 分類 Badge -->
-                            <div class="mb-3 flex justify-between items-start">
-                                <span class="text-xs font-bold px-2.5 py-1 rounded-md border ${badgeTheme}">
+                            <div class="mb-4 flex justify-between items-center">
+                                <span class="text-xs font-bold px-3 py-1.5 rounded-md border ${badgeTheme}">
                                     ${item.category}
                                 </span>
                                 <!-- 內置快速複製圖示 -->
                                 <button onclick="copyPromptText(this, ${index})" class="text-slate-300 dark:text-slate-600 hover:text-blue-500 dark:hover:text-blue-400 transition-colors p-1" title="點擊快速複製">
-                                    <i data-lucide="copy" class="w-4.5 h-4.5"></i>
+                                    <i data-lucide="copy" class="w-5 h-5"></i>
                                 </button>
                             </div>
 
                             <!-- 卡片標題 -->
-                            <h3 class="text-lg font-bold text-slate-800 dark:text-white mb-3">
+                            <h3 class="text-xl font-bold text-slate-800 dark:text-white mb-4 leading-snug">
                                 ${item.title}
                             </h3>
 
-                            <!-- 提示詞文字顯示區 (含自訂捲動) -->
-                            <div class="flex-1 bg-slate-50 dark:bg-slate-900/60 rounded-xl p-3 border border-slate-100 dark:border-slate-800 text-sm text-slate-600 dark:text-slate-300 mb-4 h-36 overflow-y-auto custom-scrollbar whitespace-pre-wrap select-all relative">
+                            <!-- 提示詞文字顯示區 (內框高加長為 h-60 / 240px，段落行高 leading-relaxed 更易閱讀) -->
+                            <div class="flex-1 bg-[#f8fafc] dark:bg-slate-900/60 rounded-xl p-4 border border-slate-100 dark:border-slate-800 text-sm md:text-base leading-relaxed text-slate-600 dark:text-slate-300 mb-5 h-60 overflow-y-auto custom-scrollbar whitespace-pre-wrap select-all relative">
                                 ${escapeHtml(item.content)}
                             </div>
 
-                            <!-- 底部大複製按鈕 -->
+                            <!-- 底部大複製按鈕 (寬敞大按鈕) -->
                             <button onclick="copyPromptText(this, ${index})" 
-                                    class="w-full flex items-center justify-center space-x-2 py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-xl transition-all active:scale-95 shadow-md shadow-blue-500/10 hover:shadow-blue-500/25">
-                                <i data-lucide="clipboard" class="w-4 h-4"></i>
+                                    class="w-full flex items-center justify-center space-x-2 py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl transition-all active:scale-95 shadow-md shadow-blue-500/10 hover:shadow-blue-500/25 text-base">
+                                <i data-lucide="clipboard" class="w-5 h-5"></i>
                                 <span>複製 Prompt</span>
                             </button>
                         </div>
@@ -764,7 +759,7 @@
                     const originalHTML = btn.innerHTML;
                     btn.classList.remove('bg-blue-600', 'hover:bg-blue-700');
                     btn.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
-                    btn.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i> <span>已複製！</span>`;
+                    btn.innerHTML = `<i data-lucide="check" class="w-5 h-5"></i> <span>已複製！</span>`;
                     lucide.createIcons();
 
                     setTimeout(() => {
